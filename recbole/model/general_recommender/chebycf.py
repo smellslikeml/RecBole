@@ -146,7 +146,9 @@ class ChebyCF(GeneralRecommender):
         """
         norm_inter = self._get_norm_inter(inter)
         self.norm_inter = self._sparse_coo_tensor(norm_inter)  # (num_users, num_items)
-        self.norm_inter_t = self._sparse_coo_tensor(norm_inter.T.tocoo())  # (num_items, num_users)
+        self.norm_inter_t = self._sparse_coo_tensor(
+            norm_inter.T.tocoo()
+        )  # (num_items, num_users)
 
         # Chebyshev nodes and target transfer function values
         nodes = torch.arange(1, (self.order + 1) + 1, dtype=torch.float32)
@@ -170,7 +172,9 @@ class ChebyCF(GeneralRecommender):
         # so cap the number of singular vectors on small datasets.
         k = min(self.threshold, min(norm_inter.shape) - 1)
         _, _, vt = svds(norm_inter, which="LM", k=k, random_state=self.svd_random_state)
-        self.ideal_pass = torch.from_numpy(vt.T.copy()).to(self.device)  # (num_items, k)
+        self.ideal_pass = torch.from_numpy(vt.T.copy()).to(
+            self.device
+        )  # (num_items, k)
 
     def _fit_degree_norm(self, inter):
         r"""Precompute the item-degree pre/post normalization vectors when
@@ -232,7 +236,9 @@ class ChebyCF(GeneralRecommender):
         item = interaction[self.ITEM_ID].cpu().numpy()
 
         scores = self.forward(self._filter_interaction_matrix(user))
-        return scores[torch.arange(len(item)), torch.from_numpy(item).long().to(self.device)]
+        return scores[
+            torch.arange(len(item)), torch.from_numpy(item).long().to(self.device)
+        ]
 
     def full_sort_predict(self, interaction):
         user = interaction[self.USER_ID].cpu().numpy()

@@ -215,23 +215,27 @@ class TestChebyCF(unittest.TestCase):
     def assert_parity(self, K, phi, eta, alpha, beta):
         reference = RefChebyCF(K, phi, eta, alpha, beta)
         reference.fit(self.inter)
-        model = self.build_model(
-            K=K, phi=phi, eta=eta, alpha=alpha, beta=beta
-        )
+        model = self.build_model(K=K, phi=phi, eta=eta, alpha=alpha, beta=beta)
         self.assertIsInstance(model, GeneralRecommender)
         got = self.full_scores(model)
         expected = reference.forward(self.signal)
         self.assertTrue(torch.isfinite(got).all())
-        self.assertEqual(got.shape, (self.dataset.num("user_id"), self.dataset.num("item_id")))
+        self.assertEqual(
+            got.shape, (self.dataset.num("user_id"), self.dataset.num("item_id"))
+        )
         self.assertLessEqual(
-            (got - expected).abs().max().item(), 1e-4, f"parity failed for K={K} eta={eta} beta={beta}"
+            (got - expected).abs().max().item(),
+            1e-4,
+            f"parity failed for K={K} eta={eta} beta={beta}",
         )
 
     def test_model_resolution(self):
         self.assertIs(get_model("ChebyCF"), ChebyCF)
 
     def test_config_yaml_defaults_and_overrides(self):
-        config = Config(model="ChebyCF", dataset="synthetic", config_dict=self.base_config_dict)
+        config = Config(
+            model="ChebyCF", dataset="synthetic", config_dict=self.base_config_dict
+        )
         self.assertEqual(config["K"], 8)
         self.assertEqual(config["phi"], 10)
         self.assertEqual(config["eta"], 512)
@@ -245,7 +249,9 @@ class TestChebyCF(unittest.TestCase):
         self.assertEqual(model_k8.order, 8)
         self.assertEqual(model_k2.order, 2)
         self.assertFalse(
-            torch.allclose(self.full_scores(model_k8), self.full_scores(model_k2), atol=1e-4)
+            torch.allclose(
+                self.full_scores(model_k8), self.full_scores(model_k2), atol=1e-4
+            )
         )
 
     def test_parity_cheby_only(self):
@@ -270,7 +276,9 @@ class TestChebyCF(unittest.TestCase):
         model = self.build_model(K=0, eta=0, alpha=0.0)
         self.assertTrue(torch.isfinite(model.coeffs).all())
         got = self.full_scores(model)
-        self.assertLessEqual((got - model.coeffs[0].item() * self.signal).abs().max().item(), 1e-5)
+        self.assertLessEqual(
+            (got - model.coeffs[0].item() * self.signal).abs().max().item(), 1e-5
+        )
 
     def test_predict_and_full_sort_predict(self):
         model = self.build_model(eta=3, alpha=0.2)
@@ -282,13 +290,18 @@ class TestChebyCF(unittest.TestCase):
         self.assertTrue(torch.isfinite(scores).all())
 
         full_scores = self.full_scores(model)
-        self.assertEqual(full_scores.shape, (self.dataset.num("user_id"), self.dataset.num("item_id")))
+        self.assertEqual(
+            full_scores.shape,
+            (self.dataset.num("user_id"), self.dataset.num("item_id")),
+        )
         self.assertTrue(torch.isfinite(full_scores).all())
 
         # interacted items score above held-out items
         user = 2
         held_out = np.where(self.inter[user].toarray().flatten() == 0)[0]
-        self.assertGreater(full_scores[user, user].item(), full_scores[user, held_out[0]].item())
+        self.assertGreater(
+            full_scores[user, user].item(), full_scores[user, held_out[0]].item()
+        )
 
     def test_other_parameter_roundtrip(self):
         model = self.build_model(eta=3, alpha=0.2, beta=0.5)
