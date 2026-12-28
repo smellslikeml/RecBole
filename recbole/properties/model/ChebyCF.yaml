@@ -1,0 +1,6 @@
+K: 8                             # (int) The order of the Chebyshev interpolation (the filter has K + 1 coefficients).
+phi: 10                          # (int) The flatness of the plateau in the target filter response.
+eta: 512                         # (int) The number of singular vectors kept by the ideal-pass filter (0 disables it).
+alpha: 0.2                       # (float) The weight of the ideal-pass filter term.
+beta: 0.0                        # (float) The power of the item-degree normalization (0 disables it).
+svd_random_state: ~              # (int) The random seed used by the truncated SVD of the ideal-pass filter (~ for no seed).
